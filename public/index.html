@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cola Clothes API</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo" href="https://jon-luu.github.io/colaclothes/">
+            <span class="logo-mark">C</span>
+            <span class="logo-text">Cola Clothes</span>
+        </a>
+        <span class="header-tag">API</span>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="eyebrow">Secondhand outdoor gear &middot; Columbia, SC</p>
+            <h1>Cola Clothes API</h1>
+            <p class="hero-desc">
+                The product listings behind the Cola Clothes store. Every request returns JSON, and product photos are served from
+                <code>/images</code>.
+            </p>
+            <div class="hero-links">
+                <a class="btn btn-primary" href="/api/products">All Products</a>
+                <a class="btn btn-secondary" href="https://jon-luu.github.io/colaclothes/">Visit the Store</a>
+            </div>
+        </section>
+
+        <section class="endpoints">
+            <h2>Available Requests</h2>
+
+            <article class="endpoint">
+                <div class="endpoint-head">
+                    <span class="method">GET</span>
+                    <code class="path">/api/products</code>
+                </div>
+                <h3>Get All Products</h3>
+                <p>Every listing in the store &mdash; apparel and gear.</p>
+                <a class="try-link" href="/api/products">All Products &rarr;</a>
+            </article>
+
+            <article class="endpoint">
+                <div class="endpoint-head">
+                    <span class="method">GET</span>
+                    <code class="path">/api/products?category=apparel</code>
+                </div>
+                <h3>Get Apparel</h3>
+                <p>Jackets, layers, pants, and footwear.</p>
+                <a class="try-link" href="/api/products?category=apparel">Apparel &rarr;</a>
+            </article>
+
+            <article class="endpoint">
+                <div class="endpoint-head">
+                    <span class="method">GET</span>
+                    <code class="path">/api/products?category=gear</code>
+                </div>
+                <h3>Get Gear &amp; Equipment</h3>
+                <p>Tents, packs, sleeping bags, and camp equipment.</p>
+                <a class="try-link" href="/api/products?category=gear">Gear &rarr;</a>
+            </article>
+
+            <article class="endpoint">
+                <div class="endpoint-head">
+                    <span class="method">GET</span>
+                    <code class="path">/api/products?featured=true</code>
+                </div>
+                <h3>Get Featured Products</h3>
+                <p>The fresh finds shown on the store's home page.</p>
+                <a class="try-link" href="/api/products?featured=true">Featured &rarr;</a>
+            </article>
+
+            <article class="endpoint">
+                <div class="endpoint-head">
+                    <span class="method">GET</span>
+                    <code class="path">/api/products/:id</code>
+                </div>
+                <h3>Get One Product</h3>
+                <p>A single listing by its <code>_id</code>.</p>
+                <a class="try-link" href="/api/products/1">Product #1 &rarr;</a>
+            </article>
+        </section>
+
+        <section class="sample">
+            <h2>Product Fields</h2>
+            <pre class="code-block"><code>{
+  "_id": 1,
+  "name": "Patagonia Tres 3-in-1 Parka",
+  "brand": "Patagonia",
+  "price": 95,
+  "size": "Size M",
+  "condition": "Excellent",
+  "category": "apparel",
+  "featured": true,
+  "img": "images/shop/patagonia-parka.jpg"
+}</code></pre>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Cola Clothes &middot; CSCE 242 Project &middot; Jonathan Luu</p>
+    </footer>
+</body>
+</html>
