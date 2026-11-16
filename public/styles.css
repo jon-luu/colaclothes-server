@@ -200,6 +200,24 @@ main {
     font-size: 12px;
 }
 
+.method--post {
+    background-color: #fbeee6;
+    color: var(--color-accent-orange);
+}
+
+/* the POST card spans both columns */
+.endpoint--post {
+    grid-column: 1 / -1;
+    border-color: #e9c9b4;
+}
+
+.endpoint p code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: var(--color-badge-green);
+    font-size: 0.85em;
+}
+
 .path {
     color: var(--color-text-muted);
     word-break: break-all;

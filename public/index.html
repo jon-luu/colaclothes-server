@@ -23,7 +23,7 @@
             <p class="eyebrow">Secondhand outdoor gear &middot; Columbia, SC</p>
             <h1>Cola Clothes API</h1>
             <p class="hero-desc">
-                The product listings behind the Cola Clothes store. Every request returns JSON, and product photos are served from
+                The product listings behind the Cola Clothes store. Every GET request returns JSON, and product photos are served from
                 <code>/images</code>.
             </p>
             <div class="hero-links">
@@ -84,6 +84,20 @@
                 <p>A single listing by its <code>_id</code>.</p>
                 <a class="try-link" href="/api/products/1">Product #1 &rarr;</a>
             </article>
+
+            <article class="endpoint endpoint--post">
+                <div class="endpoint-head">
+                    <span class="method method--post">POST</span>
+                    <code class="path">/api/products</code>
+                </div>
+                <h3>Add a Listing</h3>
+                <p>
+                    Send form data with <code>name</code>, <code>brand</code>, <code>price</code>, <code>size</code>, <code>condition</code>,
+                    <code>category</code>, an optional <code>description</code>, and a photo named <code>img</code>. It's checked with Joi and
+                    returns the new product, or a 400 error explaining what to fix.
+                </p>
+                <a class="try-link" href="https://jon-luu.github.io/colaclothes/">List gear from the store's Sell page &rarr;</a>
+            </article>
         </section>
 
         <section class="sample">
@@ -97,6 +111,7 @@
   "condition": "Excellent",
   "category": "apparel",
   "featured": true,
+  "description": "Waterproof H2No shell with a zip-out down jacket...",
   "img": "images/shop/patagonia-parka.jpg"
 }</code></pre>
         </section>
