@@ -233,6 +233,28 @@ app.put("/api/products/:id", uploadPhoto, (req, res) => {
     res.status(200).send(product);
 });
 
+// DELETE a listing:  /api/products/3
+app.delete("/api/products/:id", (req, res) => {
+    const idCheck = validateId(req.params.id);
+    if (idCheck.error) {
+        res.status(400).send(idCheck.error.details[0].message);
+        return;
+    }
+
+    const product = products.find((p) => p._id === idCheck.value);
+
+    if (!product) {
+        res.status(404).send("The listing you wanted to delete is no longer available");
+        return;
+    }
+
+    const index = products.indexOf(product);
+    products.splice(index, 1);
+    removeListingPhoto(product.img);
+
+    res.status(200).send(product);
+});
+
 app.listen(port, () => {
     console.log(`Cola Clothes API running on port ${port}`);
 });
