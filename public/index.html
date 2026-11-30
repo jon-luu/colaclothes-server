@@ -98,6 +98,27 @@
                 </p>
                 <a class="try-link" href="https://jon-luu.github.io/colaclothes/">List gear from the store's Sell page &rarr;</a>
             </article>
+
+            <article class="endpoint">
+                <div class="endpoint-head">
+                    <span class="method method--put">PUT</span>
+                    <code class="path">/api/products/:id</code>
+                </div>
+                <h3>Edit a Listing</h3>
+                <p>
+                    Send the same fields as POST. They're checked with the same Joi rules. The photo is optional: leave out <code>img</code> to
+                    keep the current one. Returns the updated product.
+                </p>
+            </article>
+
+            <article class="endpoint">
+                <div class="endpoint-head">
+                    <span class="method method--delete">DELETE</span>
+                    <code class="path">/api/products/:id</code>
+                </div>
+                <h3>Delete a Listing</h3>
+                <p>Removes the listing (and its uploaded photo) and returns the product that was deleted, or a 404 if it's already gone.</p>
+            </article>
         </section>
 
         <section class="sample">

@@ -205,6 +205,16 @@ main {
     color: var(--color-accent-orange);
 }
 
+.method--put {
+    background-color: #e8eef7;
+    color: #2f5288;
+}
+
+.method--delete {
+    background-color: #fdecec;
+    color: #b42318;
+}
+
 /* the POST card spans both columns */
 .endpoint--post {
     grid-column: 1 / -1;
