@@ -3,8 +3,9 @@
 // featured: true for the 4 items on the home page
 // description: shown in the product details modal
 // img: path to the photo in public/images (served by express.static)
-// let (not const) because the POST request adds new listings to this array
-let products = [
+// starter listings - app.js copies these into MongoDB the first time the database is empty
+// (MongoDB gives each one its own _id, so the numbers here aren't used)
+const products = [
     // Shop All listings
     { _id: 1, name: "Patagonia Tres 3-in-1 Parka", brand: "Patagonia", price: 95, size: "Size M", condition: "Excellent", category: "apparel", featured: true, description: "Waterproof H2No shell with a zip-out down jacket, so it works as three jackets. Cuffs and zippers are clean.", img: "images/shop/patagonia-parka.jpg" },
     { _id: 2, name: "Salomon Quest 4D 3 GTX Boots", brand: "Salomon", price: 78, size: "Size 9", condition: "Excellent", category: "apparel", featured: true, description: "Gore-Tex hiking boots with ankle support for rocky trails. Soles have plenty of tread left.", img: "images/shop/salomon-boots.jpg" },

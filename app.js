@@ -4,7 +4,12 @@ const multer = require("multer");
 const Joi = require("joi");
 const fs = require("fs");
 const path = require("path");
-const products = require("./data/products");
+const mongoose = require("mongoose");
+const Product = require("./models/Product");
+const starterProducts = require("./data/products");
+
+// reads MONGODB_URI from the .env file (on Render it's set in the Environment settings)
+require("dotenv").config();
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -15,6 +20,24 @@ app.use(express.json());
 
 // serves public/index.html at "/" and the product photos at /images/...
 app.use(express.static("public"));
+
+// ---------- MongoDB ----------
+// the first time the database is empty, fill it with the store's starting listings
+const addStarterProducts = async () => {
+    const count = await Product.countDocuments();
+    if (count === 0) {
+        await Product.insertMany(starterProducts.map(({ _id, ...product }) => product));
+        console.log(`Added ${starterProducts.length} starter products`);
+    }
+};
+
+mongoose
+    .connect(process.env.MONGODB_URI)
+    .then(async () => {
+        console.log("Connected to mongodb...");
+        await addStarterProducts();
+    })
+    .catch((err) => console.error("could not connect to mongodb...", err));
 
 // ---------- Photo uploads (multer) ----------
 // new listing photos are saved to public/images/uploads
@@ -91,7 +114,6 @@ const fieldMessage = (message) => ({
 
 const validateProduct = (product) => {
     const schema = Joi.object({
-        _id: Joi.allow(""),
         name: Joi.string().trim().min(3).max(80).required().messages(fieldMessage("Item title must be 3 to 80 characters")),
         brand: Joi.string().trim().min(2).max(40).required().messages(fieldMessage("Brand must be 2 to 40 characters")),
         price: Joi.number().min(1).max(5000).required().messages(fieldMessage("Price must be between $1 and $5,000")),
@@ -110,38 +132,38 @@ const validateProduct = (product) => {
     return schema.validate(product);
 };
 
-// ids in the URL (/api/products/3) must be whole numbers 1 or higher
+// ids in the URL are MongoDB ids (24 letters/numbers), e.g. /api/products/6753f1c2a9b8e4d2c1f0a123
 const validateId = (id) => {
-    return Joi.number().integer().min(1).required().messages(fieldMessage("Listing id must be a whole number")).validate(id);
+    return Joi.string().hex().length(24).required().messages(fieldMessage("That listing id isn't valid")).validate(id);
 };
 
 // ---------- Routes ----------
 
-// GET all products
+// GET all products (newest listings last, like before)
 // optional filters:  /api/products?category=apparel   /api/products?category=gear   /api/products?featured=true
-app.get("/api/products", (req, res) => {
-    let results = products;
+app.get("/api/products", async (req, res) => {
+    const filter = {};
+    if (req.query.category) filter.category = req.query.category;
+    if (req.query.featured === "true") filter.featured = true;
 
-    if (req.query.category) {
-        results = results.filter((product) => product.category === req.query.category);
+    try {
+        const products = await Product.find(filter).sort({ createdAt: 1, _id: 1 });
+        res.json(products);
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Couldn't load the listings" });
     }
-
-    if (req.query.featured === "true") {
-        results = results.filter((product) => product.featured);
-    }
-
-    res.json(results);
 });
 
-// GET one product by its id:  /api/products/3
-app.get("/api/products/:id", (req, res) => {
+// GET one product by its id
+app.get("/api/products/:id", async (req, res) => {
     const idCheck = validateId(req.params.id);
     if (idCheck.error) {
         res.status(400).json({ error: idCheck.error.details[0].message });
         return;
     }
 
-    const product = products.find((p) => p._id === idCheck.value);
+    const product = await Product.findById(idCheck.value);
 
     if (!product) {
         res.status(404).json({ error: "Product not found" });
@@ -151,8 +173,8 @@ app.get("/api/products/:id", (req, res) => {
     res.json(product);
 });
 
-// POST a new listing (sent as form data with a photo named "img")
-app.post("/api/products", uploadPhoto, (req, res) => {
+// POST a new listing (sent as form data with a photo named "img") - saved to MongoDB
+app.post("/api/products", uploadPhoto, async (req, res) => {
     const result = validateProduct(req.body);
 
     if (result.error) {
@@ -170,8 +192,7 @@ app.post("/api/products", uploadPhoto, (req, res) => {
     // result.value has the trimmed strings and price as a real number
     const listing = result.value;
 
-    const product = {
-        _id: Math.max(0, ...products.map((p) => p._id)) + 1,
+    const product = new Product({
         name: listing.name,
         brand: listing.brand,
         price: listing.price,
@@ -181,27 +202,24 @@ app.post("/api/products", uploadPhoto, (req, res) => {
         featured: false,
         description: listing.description || "",
         img: `images/uploads/${req.file.filename}`,
-    };
+    });
 
-    products.push(product);
-    res.status(200).send(product);
+    try {
+        const saved = await product.save();
+        res.status(200).send(saved);
+    } catch (err) {
+        console.log(err);
+        removeUpload(req.file);
+        res.status(500).send("The listing couldn't be saved. Try again.");
+    }
 });
 
-// PUT (edit) a listing:  /api/products/3
-// same Joi rules as POST; the photo is optional - leave it out to keep the current one
-app.put("/api/products/:id", uploadPhoto, (req, res) => {
+// PUT (edit) a listing - same Joi rules as POST; the photo is optional (leave it out to keep the current one)
+app.put("/api/products/:id", uploadPhoto, async (req, res) => {
     const idCheck = validateId(req.params.id);
     if (idCheck.error) {
         removeUpload(req.file);
         res.status(400).send(idCheck.error.details[0].message);
-        return;
-    }
-
-    const product = products.find((p) => p._id === idCheck.value);
-
-    if (!product) {
-        removeUpload(req.file);
-        res.status(404).send("The listing you wanted to edit is no longer available");
         return;
     }
 
@@ -214,7 +232,16 @@ app.put("/api/products/:id", uploadPhoto, (req, res) => {
         return;
     }
 
+    const product = await Product.findById(idCheck.value);
+
+    if (!product) {
+        removeUpload(req.file);
+        res.status(404).send("The listing you wanted to edit is no longer available");
+        return;
+    }
+
     const listing = result.value;
+    const oldImg = product.img;
 
     product.name = listing.name;
     product.brand = listing.brand;
@@ -225,33 +252,35 @@ app.put("/api/products/:id", uploadPhoto, (req, res) => {
     product.description = listing.description || "";
 
     // swap in the new photo if one was sent
-    if (req.file) {
-        removeListingPhoto(product.img);
-        product.img = `images/uploads/${req.file.filename}`;
-    }
+    if (req.file) product.img = `images/uploads/${req.file.filename}`;
 
-    res.status(200).send(product);
+    try {
+        const saved = await product.save();
+        if (req.file) removeListingPhoto(oldImg);
+        res.status(200).send(saved);
+    } catch (err) {
+        console.log(err);
+        removeUpload(req.file);
+        res.status(500).send("Your changes couldn't be saved. Try again.");
+    }
 });
 
-// DELETE a listing:  /api/products/3
-app.delete("/api/products/:id", (req, res) => {
+// DELETE a listing - removed from MongoDB
+app.delete("/api/products/:id", async (req, res) => {
     const idCheck = validateId(req.params.id);
     if (idCheck.error) {
         res.status(400).send(idCheck.error.details[0].message);
         return;
     }
 
-    const product = products.find((p) => p._id === idCheck.value);
+    const product = await Product.findByIdAndDelete(idCheck.value);
 
     if (!product) {
         res.status(404).send("The listing you wanted to delete is no longer available");
         return;
     }
 
-    const index = products.indexOf(product);
-    products.splice(index, 1);
     removeListingPhoto(product.img);
-
     res.status(200).send(product);
 });
 
