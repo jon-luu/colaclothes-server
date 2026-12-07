@@ -23,7 +23,7 @@
             <p class="eyebrow">Secondhand outdoor gear &middot; Columbia, SC</p>
             <h1>Cola Clothes API</h1>
             <p class="hero-desc">
-                The product listings behind the Cola Clothes store. Every GET request returns JSON, and product photos are served from
+                The product listings behind the Cola Clothes store, saved in MongoDB. Every GET request returns JSON, and product photos are served from
                 <code>/images</code>.
             </p>
             <div class="hero-links">
@@ -81,8 +81,7 @@
                     <code class="path">/api/products/:id</code>
                 </div>
                 <h3>Get One Product</h3>
-                <p>A single listing by its <code>_id</code>.</p>
-                <a class="try-link" href="/api/products/1">Product #1 &rarr;</a>
+                <p>A single listing by its MongoDB <code>_id</code>. Copy one from All Products.</p>
             </article>
 
             <article class="endpoint endpoint--post">
@@ -124,7 +123,7 @@
         <section class="sample">
             <h2>Product Fields</h2>
             <pre class="code-block"><code>{
-  "_id": 1,
+  "_id": "6753f1c2a9b8e4d2c1f0a123",
   "name": "Patagonia Tres 3-in-1 Parka",
   "brand": "Patagonia",
   "price": 95,
